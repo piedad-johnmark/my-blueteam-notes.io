@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Blue Team Master Cheat Sheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d1117; --bg2: #161b22; --bg3: #21262d;
+    --border: #30363d; --border2: #484f58;
+    --text: #e6edf3; --text2: #8b949e; --text3: #6e7681;
+    --blue: #58a6ff; --blue-bg: #0d2149; --blue-dim: #1f3358;
+    --green: #3fb950; --green-bg: #0a3622; --green-dim: #1a4a2e;
+    --amber: #d29922; --amber-bg: #341a00; --amber-dim: #4a2800;
+    --red: #f85149; --red-bg: #3b1219; --red-dim: #521a22;
+    --purple: #a371f7; --purple-bg: #1a0a3b; --purple-dim: #2d1560;
+    --teal: #39d353; --teal-bg: #033a16; --teal-dim: #0a4d20;
+    --pink: #f778ba; --pink-bg: #3b0d29; --pink-dim: #521640;
+    --cyan: #79c0ff; --cyan-bg: #0c2d4a; --cyan-dim: #1a3d5c;
+    --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    --font-sans: 'Segoe UI', system-ui, sans-serif;
+    --radius: 8px; --radius-lg: 12px;
+  }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-sans); font-size: 14px;
+    min-height: 100vh; padding: 0;
+  }
+  header {
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 20px 32px; position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-mono); font-size: 15px; font-weight: 600;
+    color: var(--blue); white-space: nowrap;
+  }
+  .logo-icon {
+    width: 32px; height: 32px; background: var(--blue-dim);
+    border: 1px solid var(--blue); border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .subtitle { font-size: 12px; color: var(--text3); font-family: var(--font-mono); }
+  .header-right { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #search {
+    background: var(--bg3); border: 1px solid var(--border2);
+    color: var(--text); border-radius: var(--radius);
+    padding: 7px 14px; font-size: 13px; font-family: var(--font-mono);
+    width: 260px; outline: none;
+  }
+  #search:focus { border-color: var(--blue); }
+  #search::placeholder { color: var(--text3); }
+  .stat-pill {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 11px; font-family: var(--font-mono); color: var(--text2);
+  }
+  .tabs-wrapper {
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 0 32px; overflow-x: auto;
+    display: flex; gap: 0; white-space: nowrap;
+  }
+  .tab {
+    padding: 12px 18px; cursor: pointer; font-size: 13px; color: var(--text2);
+    border-bottom: 2px solid transparent; transition: all 0.15s;
+    font-family: var(--font-mono); white-space: nowrap;
+    background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  main { padding: 28px 32px; max-width: 1600px; margin: 0 auto; }
+  .section { margin-bottom: 36px; }
+  .section-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .section-title {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text2); font-family: var(--font-mono);
+  }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+  .section-count {
+    font-size: 10px; font-family: var(--font-mono); color: var(--text3);
+    background: var(--bg3); padding: 2px 8px; border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 14px 16px;
+    transition: border-color 0.15s;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; gap: 8px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    font-family: var(--font-mono);
+  }
+  .badge {
+    font-size: 10px; padding: 2px 8px; border-radius: 20px;
+    font-weight: 600; font-family: var(--font-mono); white-space: nowrap;
+  }
+  .b-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-dim); }
+  .b-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-dim); }
+  .b-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-dim); }
+  .b-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-dim); }
+  .b-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-dim); }
+  .b-teal { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-dim); }
+  .b-pink { background: var(--pink-bg); color: var(--pink); border: 1px solid var(--pink-dim); }
+  .b-cyan { background: var(--cyan-bg); color: var(--cyan); border: 1px solid var(--cyan-dim); }
+  .entry {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 8px; padding: 5px 0; border-top: 1px solid var(--border);
+    font-size: 12px; line-height: 1.55;
+  }
+  .el { color: var(--text2); flex-shrink: 0; min-width: 100px; max-width: 140px; }
+  .ev {
+    color: var(--text); font-family: var(--font-mono); font-size: 11.5px;
+    text-align: right; word-break: break-all;
+  }
+  .ev.hi { color: var(--blue); }
+  .ev.warn { color: var(--amber); }
+  .ev.danger { color: var(--red); }
+  .ev.ok { color: var(--green); }
+  .cmd-block {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 8px 12px; margin-top: 6px;
+    font-family: var(--font-mono); font-size: 11.5px; line-height: 1.8;
+  }
+  .cmd { display: block; color: var(--text); }
+  .cmt { display: block; color: var(--text3); }
+  .no-results {
+    text-align: center; padding: 60px 0; color: var(--text3);
+    font-family: var(--font-mono); font-size: 14px;
+  }
+  .copy-btn {
+    background: none; border: none; cursor: pointer; color: var(--text3);
+    font-size: 11px; padding: 2px 6px; border-radius: 4px;
+    font-family: var(--font-mono); float: right;
+    transition: color 0.15s;
+  }
+  .copy-btn:hover { color: var(--blue); }
+  footer {
+    text-align: center; padding: 32px;
+    font-size: 12px; color: var(--text3); font-family: var(--font-mono);
+    border-top: 1px solid var(--border); margin-top: 24px;
+  }
+  @media (max-width: 700px) {
+    header { padding: 14px 16px; }
+    main { padding: 16px; }
+    .tabs-wrapper { padding: 0 8px; }
+    #search { width: 180px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">&#x1F6E1;</div>
+    <div>
+      <div>Blue Team Cheat Sheet</div>
+      <div class="subtitle">SOC / DFIR / Threat Hunting Reference</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="stat-pill" id="card-count">-- cards</span>
+    <span class="stat-pill" id="entry-count">-- entries</span>
+    <input type="text" id="search" placeholder="&#128269; search commands, ports, tools..." oninput="render()" />
+  </div>
+</header>
+
+<div class="tabs-wrapper" id="tabs"></div>
+
+<main id="content"></main>
+
+<footer>Blue Team Master Cheat Sheet &mdash; For SOC Analyst reference use &mdash; piedad-johnmark</footer>
+
+<script>
+const D = {
+  "Network Analysis": {
+    b: "b-blue", bl: "NET",
+    cards: [
+      { t: "Wireshark Display Filters", entries: [
+        {l:"HTTP traffic",v:"http"},{l:"HTTPS / TLS",v:"tls"},{l:"By IP address",v:"ip.addr == 1.2.3.4"},
+        {l:"Source IP",v:"ip.src == 10.0.0.1"},{l:"Destination IP",v:"ip.dst == 8.8.8.8"},
+        {l:"Specific port",v:"tcp.port == 4444"},{l:"DNS queries only",v:"dns.flags.response == 0"},
+        {l:"DNS responses",v:"dns.flags.response == 1"},{l:"SYN packets",v:"tcp.flags.syn == 1 && tcp.flags.ack == 0"},
+        {l:"RST packets",v:"tcp.flags.reset == 1"},{l:"Large frames",v:"frame.len > 1000"},
+        {l:"ICMP only",v:"icmp"},{l:"ARP only",v:"arp"},
+        {l:"Exclude noise",v:"!arp && !dns && !icmp"},{l:"HTTP POST",v:"http.request.method == POST"},
+        {l:"HTTP auth",v:"http contains \"Authorization\""},{l:"FTP commands",v:"ftp.request.command"},
+        {l:"SMB traffic",v:"smb || smb2"},{l:"Follow TCP stream",v:"Right-click → Follow → TCP Stream"},
+        {l:"Export objects",v:"File → Export Objects → HTTP"},
+      ]},
+      { t: "tcpdump Commands", cmds: [
+        "# Capture all traffic to file","tcpdump -i eth0 -w capture.pcap",
+        "# Read from file","tcpdump -r capture.pcap",
+        "# Filter by host","tcpdump host 1.2.3.4 -n",
+        "# Capture only DNS","tcpdump -i any port 53",
+        "# Show hex + ASCII","tcpdump -XX -i eth0",
+        "# Top-level verbose","tcpdump -v -i eth0 not port 22",
+        "# Capture ICMP","tcpdump -n icmp",
+        "# Write rotate (10MB)","tcpdump -C 10 -W 5 -w cap.pcap",
+        "# Capture with timestamp","tcpdump -tttt -i eth0",
+      ]},
+      { t: "Key Ports Reference", entries: [
+        {l:"20/21 FTP",v:"File transfer (data/ctrl)"},{l:"22 SSH",v:"Secure shell"},
+        {l:"23 Telnet",v:"Cleartext remote",cls:"danger"},{l:"25 SMTP",v:"Email sending"},
+        {l:"53 DNS",v:"Name resolution"},{l:"67/68 DHCP",v:"IP assignment"},
+        {l:"80 HTTP",v:"Web (unencrypted)",cls:"warn"},{l:"110 POP3",v:"Email retrieval"},
+        {l:"135 MSRPC",v:"Windows RPC"},{l:"139/445 SMB",v:"Windows shares",cls:"warn"},
+        {l:"143 IMAP",v:"Email sync"},{l:"389 LDAP",v:"Directory services"},
+        {l:"443 HTTPS",v:"Web (encrypted)",cls:"ok"},{l:"465/587 SMTPS",v:"Secure email"},
+        {l:"636 LDAPS",v:"Secure directory"},{l:"1433 MSSQL",v:"SQL Server"},
+        {l:"1521 Oracle DB",v:"Oracle database"},{l:"3306 MySQL",v:"MySQL/MariaDB"},
+        {l:"3389 RDP",v:"Remote Desktop",cls:"danger"},{l:"4444",v:"Metasploit default",cls:"danger"},
+        {l:"5985/5986 WinRM",v:"PowerShell remoting"},{l:"6379 Redis",v:"Redis cache (often exposed)"},
+        {l:"8080/8443",v:"Alt HTTP/HTTPS"},{l:"27017 MongoDB",v:"MongoDB (often exposed)"},
+        {l:"9200 Elasticsearch",v:"Search engine API"},{l:"5900 VNC",v:"Remote desktop",cls:"warn"},
+      ]},
+      { t: "Netstat / SS Commands", cmds: [
+        "# All listening ports","ss -tulnp",
+        "# Active TCP connections","ss -tnp",
+        "# Established connections","netstat -an | grep ESTABLISHED",
+        "# Who owns a port","ss -lntp | grep :443",
+        "# UDP listeners","ss -ulnp",
+        "# Show process names","netstat -anpb  (Windows admin)",
+        "# Count connections","netstat -an | grep -c ESTABLISHED",
+        "# Connections by state","ss -s",
+      ]},
+      { t: "Nmap Blue Team Recon", cmds: [
+        "# Quick port scan","nmap -sV --top-ports 100 192.168.1.0/24",
+        "# OS detection","nmap -O 192.168.1.1",
+        "# Script scan (vuln)","nmap --script vuln 192.168.1.1",
+        "# Service version","nmap -sV -p 22,80,443 target",
+        "# Stealth scan","nmap -sS -T2 target",
+        "# UDP scan","nmap -sU --top-ports 20 target",
+        "# Output to file","nmap -oN scan.txt target",
+      ]},
+    ]
+  },
+  "Log Analysis": {
+    b: "b-teal", bl: "LOGS",
+    cards: [
+      { t: "Windows Event IDs – Auth", entries: [
+        {l:"4624",v:"Successful logon",cls:"ok"},{l:"4625",v:"Failed logon",cls:"danger"},
+        {l:"4634",v:"Logoff"},{l:"4647",v:"User initiated logoff"},
+        {l:"4648",v:"Explicit credential logon",cls:"warn"},{l:"4663",v:"Object access attempt"},
+        {l:"4672",v:"Special privilege assigned",cls:"warn"},{l:"4768",v:"Kerberos TGT request"},
+        {l:"4769",v:"Kerberos service ticket"},{l:"4771",v:"Kerberos pre-auth failed",cls:"danger"},
+        {l:"4776",v:"NTLM auth attempt"},{l:"4778",v:"Session reconnected"},
+        {l:"4779",v:"Session disconnected"},
+      ]},
+      { t: "Windows Event IDs – System", entries: [
+        {l:"4688",v:"Process created",cls:"warn"},{l:"4689",v:"Process terminated"},
+        {l:"4697",v:"Service installed",cls:"danger"},{l:"4698",v:"Scheduled task created",cls:"danger"},
+        {l:"4699",v:"Scheduled task deleted"},{l:"4700",v:"Scheduled task enabled"},
+        {l:"4702",v:"Scheduled task modified"},{l:"4703",v:"Token right adjusted"},
+        {l:"4719",v:"Audit policy changed",cls:"warn"},{l:"4720",v:"User account created",cls:"warn"},
+        {l:"4722",v:"User account enabled"},{l:"4723",v:"Password change attempt"},
+        {l:"4724",v:"Password reset attempt"},{l:"4725",v:"User account disabled"},
+        {l:"4726",v:"User account deleted",cls:"warn"},{l:"4728",v:"User added to global group",cls:"warn"},
+        {l:"4732",v:"User added to local group",cls:"warn"},{l:"4756",v:"User added to universal group"},
+        {l:"7034",v:"Service crashed unexpectedly"},{l:"7045",v:"New service installed",cls:"danger"},
+        {l:"1102",v:"Audit log cleared",cls:"danger"},{l:"4656",v:"Handle to object requested"},
+      ]},
+      { t: "Linux Log Locations", entries: [
+        {l:"Auth / SSH",v:"/var/log/auth.log"},{l:"Syslog (general)",v:"/var/log/syslog"},
+        {l:"Kernel messages",v:"/var/log/kern.log"},{l:"Boot log",v:"/var/log/boot.log"},
+        {l:"Cron jobs",v:"/var/log/cron.log"},{l:"Mail logs",v:"/var/log/mail.log"},
+        {l:"Apache access",v:"/var/log/apache2/access.log"},{l:"Apache errors",v:"/var/log/apache2/error.log"},
+        {l:"Nginx access",v:"/var/log/nginx/access.log"},{l:"Nginx error",v:"/var/log/nginx/error.log"},
+        {l:"MySQL",v:"/var/log/mysql/mysql.log"},{l:"Audit daemon",v:"/var/log/audit/audit.log"},
+        {l:"Bash history",v:"~/.bash_history"},{l:"Secure (RHEL)",v:"/var/log/secure"},
+        {l:"Messages (RHEL)",v:"/var/log/messages"},{l:"Journald (systemd)",v:"journalctl -u sshd"},
+      ]},
+      { t: "Useful grep / awk Commands", cmds: [
+        "# Failed SSH logins","grep 'Failed password' /var/log/auth.log",
+        "# Top 10 IPs in Apache log","awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -10",
+        "# HTTP 404 errors","awk '$9==404' access.log | awk '{print $1,$7}' | sort | uniq -c | sort -rn",
+        "# Extract timestamps","awk '{print $4}' access.log | cut -d: -f1 | uniq -c",
+        "# Find large POST bodies","awk '$9==200 && $10 > 100000' access.log",
+        "# Unique users in auth log","grep 'Accepted' /var/log/auth.log | awk '{print $9}' | sort -u",
+        "# Suspicious cron entries","grep -r CRON /var/log/ | grep -v 'root'",
+        "# Audit log for user","ausearch -ua 1000 -ts today",
+      ]},
+      { t: "PowerShell Log Queries", cmds: [
+        "# Event 4625 – failed logons","Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} | Select-Object -First 20",
+        "# Event 4688 – process created","Get-WinEvent -FilterHashtable @{LogName='Security';Id=4688}",
+        "# Cleared event logs","Get-WinEvent -FilterHashtable @{LogName='Security';Id=1102}",
+        "# All security events today","Get-WinEvent -LogName Security | Where-Object {$_.TimeCreated -ge (Get-Date).Date}",
+        "# Services installed (7045)","Get-WinEvent -FilterHashtable @{LogName='System';Id=7045}",
+        "# Scheduled tasks created","Get-WinEvent -FilterHashtable @{LogName='Security';Id=4698}",
+      ]},
+      { t: "Syslog Severity Levels", entries: [
+        {l:"0 emerg",v:"System unusable",cls:"danger"},{l:"1 alert",v:"Immediate action needed",cls:"danger"},
+        {l:"2 crit",v:"Critical conditions",cls:"danger"},{l:"3 err",v:"Error conditions",cls:"warn"},
+        {l:"4 warning",v:"Warning conditions",cls:"warn"},{l:"5 notice",v:"Normal but significant"},
+        {l:"6 info",v:"Informational messages"},{l:"7 debug",v:"Debug messages"},
+      ]},
+    ]
+  },
+  "Threat Hunting": {
+    b: "b-amber", bl: "HUNT",
+    cards: [
+      { t: "MITRE ATT&CK Tactics", entries: [
+        {l:"TA0001",v:"Initial Access"},{l:"TA0002",v:"Execution"},
+        {l:"TA0003",v:"Persistence"},{l:"TA0004",v:"Privilege Escalation"},
+        {l:"TA0005",v:"Defense Evasion"},{l:"TA0006",v:"Credential Access"},
+        {l:"TA0007",v:"Discovery"},{l:"TA0008",v:"Lateral Movement"},
+        {l:"TA0009",v:"Collection"},{l:"TA0011",v:"Command and Control"},
+        {l:"TA0010",v:"Exfiltration"},{l:"TA0040",v:"Impact"},
+      ]},
+      { t: "Common MITRE Techniques", entries: [
+        {l:"T1059.001",v:"PowerShell execution",cls:"warn"},{l:"T1059.003",v:"Windows Command Shell"},
+        {l:"T1078",v:"Valid Accounts abuse"},{l:"T1105",v:"Ingress tool transfer"},
+        {l:"T1110",v:"Brute Force",cls:"warn"},{l:"T1136",v:"Create Account"},
+        {l:"T1190",v:"Exploit public-facing app"},{l:"T1204",v:"User Execution (phishing)"},
+        {l:"T1486",v:"Data Encrypted for Impact",cls:"danger"},{l:"T1547",v:"Boot/Logon Autostart"},
+        {l:"T1548",v:"Abuse Elevation Control"},{l:"T1566",v:"Phishing",cls:"danger"},
+        {l:"T1569",v:"System Services abuse"},{l:"T1070",v:"Indicator Removal"},
+        {l:"T1021.001",v:"Remote Desktop Protocol"},{l:"T1021.002",v:"SMB / Windows Admin Shares"},
+      ]},
+      { t: "Persistence Locations", entries: [
+        {l:"Registry RunKey",v:"HKCU/HKLM\\...\\Run",cls:"warn"},{l:"RunOnce",v:"HKLM\\...\\RunOnce"},
+        {l:"Scheduled Tasks",v:"schtasks / Task Scheduler",cls:"warn"},{l:"Startup Folder",v:"shell:startup"},
+        {l:"Services",v:"HKLM\\SYSTEM\\...\\Services"},{l:"WMI Subscription",v:"wmic /namespace:__EventFilter"},
+        {l:"DLL Hijack",v:"Missing DLL in %PATH%"},{l:"AppInit_DLLs",v:"Registry key loaded by user32"},
+        {l:"Crontab (Linux)",v:"crontab -l / /etc/cron*"},{l:"rc.local",v:"/etc/rc.local"},
+        {l:".bashrc/.profile",v:"User shell init scripts"},{l:"SUID binaries",v:"find / -perm -4000"},
+        {l:"systemd units",v:"/etc/systemd/system/"},{l:"LD_PRELOAD",v:"Env var for shared lib inject"},
+      ]},
+      { t: "LOLBins (Living off Land)", entries: [
+        {l:"certutil.exe",v:"Download / base64 decode",cls:"danger"},{l:"mshta.exe",v:"Execute HTA files"},
+        {l:"regsvr32.exe",v:"Squiblydoo – run DLL/script",cls:"danger"},{l:"rundll32.exe",v:"Run DLL code"},
+        {l:"wscript/cscript",v:"Execute VBS/JS scripts"},{l:"msiexec.exe",v:"Install / execute MSI"},
+        {l:"bitsadmin.exe",v:"Download files"},{l:"wmic.exe",v:"Remote exec / recon"},
+        {l:"powershell.exe",v:"Script execution / download"},{l:"cmd.exe",v:"Shell execution"},
+        {l:"schtasks.exe",v:"Create scheduled tasks"},{l:"sc.exe",v:"Install/start services"},
+        {l:"net.exe / net1.exe",v:"User/group enumeration"},{l:"nltest.exe",v:"Domain recon"},
+        {l:"whoami.exe",v:"Identity enumeration"},{l:"ipconfig / ifconfig",v:"Network recon"},
+      ]},
+      { t: "IOC Types", entries: [
+        {l:"IP address",v:"C2, scanner, pivot"},{l:"Domain / URL",v:"Phishing, C2 domain"},
+        {l:"File hash",v:"MD5 / SHA1 / SHA256"},{l:"Email address",v:"Spearphishing sender"},
+        {l:"Email subject",v:"Campaign tracking"},{l:"Registry key",v:"Persistence artifact"},
+        {l:"Mutex / Event",v:"Malware instance lock"},{l:"User-Agent string",v:"Tooling fingerprint"},
+        {l:"JARM hash",v:"TLS server fingerprint"},{l:"JA3 hash",v:"TLS client fingerprint"},
+        {l:"Yara rule",v:"File pattern signature"},{l:"Snort/Suricata rule",v:"Network signature"},
+        {l:"ASN / Netblock",v:"Hosting provider pattern"},{l:"HTTP header",v:"C2 callback header"},
+      ]},
+      { t: "Suspicious Behaviors", entries: [
+        {l:"Encoded cmdline",v:"powershell -enc [base64]",cls:"danger"},{l:"Double extension",v:"invoice.pdf.exe"},
+        {l:"Base64 in cmdline",v:"Obfuscated payload",cls:"warn"},{l:"Beacon intervals",v:"Periodic C2 check-in"},
+        {l:"DNS tunneling",v:"Long/encoded DNS queries",cls:"warn"},{l:"DNS over HTTPS",v:"Evade DNS monitoring"},
+        {l:"Mimikatz strings",v:"sekurlsa, kerberos, lsadump"},{l:"Lsass dump",v:"procdump / Task Manager"},
+        {l:"PsExec lateral",v:"ADMIN$ + svcctl pipe"},{l:"Pass-the-Hash",v:"NTLM relay attacks"},
+        {l:"Kerberoasting",v:"SPN ticket request spike"},{l:"AS-REP Roasting",v:"Pre-auth disabled accounts"},
+        {l:"DCSync",v:"DS-Replication-Get-Changes"},{l:"LSASS access",v:"OpenProcess on lsass.exe"},
+        {l:"Parent-child anomaly",v:"Word spawning cmd.exe",cls:"danger"},{l:"Port scanning",v:"Rapid dc(dest_port) spikes"},
+      ]},
+    ]
+  },
+  "Incident Response": {
+    b: "b-red", bl: "IR",
+    cards: [
+      { t: "IR Phases (NIST)", entries: [
+        {l:"1. Preparation",v:"Playbooks, tools, training, IR plan"},{l:"2. Detection & Analysis",v:"Detect, scope, classify"},
+        {l:"3. Containment",v:"Short-term (isolate) + long-term"},{l:"4. Eradication",v:"Remove malware, root cause"},
+        {l:"5. Recovery",v:"Restore, validate, monitor"},{l:"6. Post-Incident",v:"Lessons learned, report, update"},
+      ]},
+      { t: "Severity / Priority Matrix", entries: [
+        {l:"P1 – Critical",v:"Active breach / ransomware",cls:"danger"},{l:"P2 – High",v:"Confirmed intrusion",cls:"danger"},
+        {l:"P3 – Medium",v:"Suspicious activity / malware",cls:"warn"},{l:"P4 – Low",v:"Policy violation / false positive"},
+        {l:"P5 – Info",v:"Informational alert"},
+      ]},
+      { t: "Windows Triage Commands", cmds: [
+        "# Active network connections + PID","netstat -anob",
+        "# Running processes with details","tasklist /v /fo csv",
+        "# Scheduled tasks list","schtasks /query /fo LIST /v",
+        "# Services and state","sc query type= all state= all",
+        "# Autorun entries (registry)","reg query HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "# HKCU Run key","reg query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "# Installed programs","wmic product get name,version",
+        "# Local users","net localgroup administrators",
+        "# DNS cache","ipconfig /displaydns",
+        "# ARP table","arp -a",
+        "# Routing table","route print",
+        "# Shared folders","net share",
+        "# Recent file access","dir /O:D /T:A %APPDATA% /S",
+      ]},
+      { t: "Linux Triage Commands", cmds: [
+        "# Recent logins","last -n 30",
+        "# Currently logged in","who -a",
+        "# Active connections","ss -antp",
+        "# Running processes tree","ps auxf",
+        "# Open files by process","lsof -p <PID>",
+        "# Files modified in last 24h","find / -mtime -1 -type f 2>/dev/null",
+        "# SUID files","find / -perm -4000 -type f 2>/dev/null",
+        "# World-writable files","find / -perm -2 -not -type l 2>/dev/null",
+        "# All cron jobs","for u in $(cut -f1 -d: /etc/passwd); do crontab -u $u -l 2>/dev/null; done",
+        "# Listening services","systemctl list-units --type=service --state=running",
+        "# Startup scripts","ls -la /etc/init.d/ /etc/rc*.d/",
+        "# Hidden files in /tmp","find /tmp -name '.*' 2>/dev/null",
+        "# Check /etc/passwd for new users","grep -E 'uid=0' /etc/passwd",
+      ]},
+      { t: "Memory Acquisition", entries: [
+        {l:"WinPmem",v:"winpmem.exe memory.raw"},{l:"DumpIt",v:"Windows memory dump tool"},
+        {l:"LiME (Linux)",v:"insmod lime.ko path=/tmp/mem.lime"},{l:"Magnet RAM Capture",v:"GUI tool Windows"},
+        {l:"FTK Imager",v:"Live memory + disk imaging"},{l:"Volatility 3",v:"Memory forensics framework"},
+        {l:"vol3 info",v:"python3 vol.py -f mem.raw windows.info"},{l:"Process list",v:"python3 vol.py windows.pslist"},
+        {l:"Network conns",v:"windows.netstat"},{l:"Injected code",v:"windows.malfind"},
+        {l:"Dump process",v:"windows.dumpfiles --pid <PID>"},
+      ]},
+      { t: "Containment Checklist", entries: [
+        {l:"Network isolate",v:"Disable NIC or VLAN block"},{l:"Block IOCs",v:"Firewall rule + EDR block"},
+        {l:"Revoke credentials",v:"Reset compromised accounts"},{l:"Disable services",v:"Stop C2 persistence mechanism"},
+        {l:"Preserve evidence",v:"Snapshot / image before wipe"},{l:"Notify stakeholders",v:"CISO, legal, HR, PR"},
+        {l:"Document timeline",v:"Every action timestamped"},{l:"Escalate if needed",v:"CERT/ISP/Law enforcement"},
+      ]},
+    ]
+  },
+  "SIEM & Tooling": {
+    b: "b-purple", bl: "SIEM",
+    cards: [
+      { t: "Splunk SPL Queries", cmds: [
+        "# Failed logons by user","index=wineventlog EventCode=4625 | stats count by Account_Name | sort -count",
+        "# Rare process names","index=endpoint | rare limit=20 process_name",
+        "# DNS to rare domains","index=dns | rare limit=20 query | where count < 3",
+        "# Port scan detection","index=firewall | stats dc(dest_port) as ports by src_ip | where ports > 100 | sort -ports",
+        "# PowerShell encoded","index=* (powershell OR cmd) \"-enc\" OR \"-EncodedCommand\" | table _time host user cmdline",
+        "# New user accounts","index=wineventlog EventCode=4720 | table _time dest user",
+        "# Service installs","index=wineventlog EventCode=7045 | table _time host ServiceName ServiceFileName",
+        "# Beaconing detection","index=proxy | bucket _time span=1h | stats count by src_ip, dest | where count > 50",
+        "# Data exfil suspect","index=firewall bytes_out > 10000000 | stats sum(bytes_out) by src_ip | sort -sum",
+        "# Log clearing","index=wineventlog EventCode=1102 | table _time host user",
+      ]},
+      { t: "Elastic / KQL Queries", cmds: [
+        "# Failed Windows logon","event.code:4625",
+        "# PowerShell with network","process.name:powershell.exe AND network.direction:egress",
+        "# DNS to suspicious TLD","dns.question.name:*.xyz OR dns.question.name:*.top",
+        "# Process with encoding","process.command_line:*-enc* OR process.command_line:*EncodedCommand*",
+        "# Scheduled task creation","event.code:4698",
+        "# Lateral movement (SMB)","event.code:4624 AND winlog.logon.type:3",
+        "# Time range","@timestamp:[now-24h TO now]",
+        "# Rare user agent","user_agent.original:* AND NOT user_agent.original:(\"Mozilla*\" OR \"Chrome*\")",
+        "# Large outbound","network.bytes_sent > 10000000 AND network.direction:egress",
+      ]},
+      { t: "Threat Intelligence Platforms", entries: [
+        {l:"VirusTotal",v:"virustotal.com – hash/IP/URL"},{l:"AbuseIPDB",v:"abuseipdb.com – IP reputation"},
+        {l:"Shodan",v:"shodan.io – internet-facing assets"},{l:"URLScan.io",v:"urlscan.io – URL sandbox"},
+        {l:"Any.run",v:"any.run – interactive sandbox"},{l:"Hybrid Analysis",v:"hybrid-analysis.com"},
+        {l:"Talos Intelligence",v:"talosintelligence.com"},{l:"IBM X-Force",v:"exchange.xforce.ibmcloud.com"},
+        {l:"AlienVault OTX",v:"otx.alienvault.com – IOC feeds"},{l:"MXToolbox",v:"mxtoolbox.com – email/DNS"},
+        {l:"Browserling",v:"browserling.com – URL in browser sandbox"},{l:"Joe Sandbox",v:"joesandbox.com"},
+        {l:"MISP",v:"Self-hosted threat sharing"},{l:"OpenCTI",v:"Self-hosted CTI platform"},
+        {l:"ThreatFox",v:"threatfox.abuse.ch"},{l:"Malware Bazaar",v:"bazaar.abuse.ch – malware samples"},
+      ]},
+      { t: "Email Header Analysis", entries: [
+        {l:"Return-Path",v:"Actual bounce-back address"},{l:"Received (bottom)",v:"Originating mail server"},
+        {l:"X-Originating-IP",v:"Sender's real IP address"},{l:"SPF pass",v:"Domain authorized to send"},
+        {l:"SPF fail/softfail",v:"Domain NOT authorized to send",cls:"danger"},{l:"DKIM pass",v:"Signature valid – not tampered"},
+        {l:"DKIM fail",v:"Signature invalid or absent",cls:"danger"},{l:"DMARC pass",v:"Policy satisfied"},
+        {l:"DMARC fail",v:"Policy not satisfied",cls:"danger"},{l:"Reply-To mismatch",v:"Phishing indicator",cls:"warn"},
+        {l:"From ≠ Return-Path",v:"Spoofing indicator",cls:"warn"},{l:"MxToolbox header",v:"mxtoolbox.com/EmailHeaders"},
+        {l:"mail-tester.com",v:"Header + reputation check"},{l:"Google Admin Toolbox",v:"toolbox.googleapps.com"},
+      ]},
+      { t: "EDR / AV Terms", entries: [
+        {l:"True Positive (TP)",v:"Real threat, correctly detected",cls:"ok"},{l:"False Positive (FP)",v:"Benign, wrongly flagged",cls:"warn"},
+        {l:"True Negative (TN)",v:"Benign, correctly allowed"},{l:"False Negative (FN)",v:"Real threat, missed",cls:"danger"},
+        {l:"Telemetry",v:"Raw EDR event data"},{l:"Alert triage",v:"FP/TP determination"},
+        {l:"Containment",v:"Isolate host via EDR"},{l:"Remediation",v:"Clean / rollback threat"},
+        {l:"Threat hunting",v:"Proactive IOC/TTP search"},{l:"UEBA",v:"User behavior analytics"},
+      ]},
+    ]
+  },
+  "Malware & Forensics": {
+    b: "b-green", bl: "DFIR",
+    cards: [
+      { t: "Static Analysis Tools", entries: [
+        {l:"strings",v:"Extract readable strings from binary"},{l:"file",v:"Identify file type via magic bytes"},
+        {l:"exiftool",v:"Read file metadata"},{l:"PEStudio",v:"PE header + suspicious imports"},
+        {l:"pestudio imports",v:"Suspicious API categories"},{l:"Detect-It-Easy (DIE)",v:"Detect packer / obfuscator"},
+        {l:"FLOSS",v:"Deobfuscate strings from malware"},{l:"capa",v:"Detect malware capabilities"},
+        {l:"YARA",v:"Pattern-based signature scanning"},{l:"binwalk",v:"Extract embedded files"},
+        {l:"objdump",v:"Disassemble binary sections"},{l:"ssdeep",v:"Fuzzy hash similarity"},
+      ]},
+      { t: "Dynamic Analysis Tools", entries: [
+        {l:"Process Monitor",v:"File/reg/net ops – Sysinternals"},{l:"Process Hacker",v:"Process tree + memory map"},
+        {l:"Wireshark",v:"Live network capture"},{l:"FakeNet-NG",v:"Simulate network services"},
+        {l:"RegShot",v:"Registry before/after diff"},{l:"API Monitor",v:"Win API call tracing"},
+        {l:"x64dbg",v:"Windows debugger"},{l:"Ghidra / IDA",v:"Reverse engineering / decompile"},
+        {l:"Cuckoo Sandbox",v:"Automated malware analysis"},{l:"FlareVM",v:"Windows malware analysis distro"},
+        {l:"REMnux",v:"Linux malware analysis distro"},{l:"Inetsim",v:"Simulate internet services"},
+      ]},
+      { t: "Windows Forensic Artifacts", entries: [
+        {l:"Prefetch",v:"C:\\Windows\\Prefetch\\"},{l:"Amcache.hve",v:"Executed programs evidence"},
+        {l:"Shimcache",v:"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\AppCompatCache"},
+        {l:"UserAssist",v:"NTUSER.DAT – GUI app execution"},{l:"Shellbags",v:"NTUSER.DAT – folder access history"},
+        {l:"LNK files",v:"%APPDATA%\\Microsoft\\Windows\\Recent"},{l:"Jumplists",v:"%APPDATA%\\Roaming\\...AutoDest"},
+        {l:"MFT ($MFT)",v:"NTFS file system master table"},{l:"USNJrnl",v:"$Extend\\$UsnJrnl – file changes"},
+        {l:"SAM hive",v:"HKLM\\SAM – local user hashes"},{l:"NTDS.dit",v:"C:\\Windows\\NTDS\\NTDS.dit (DC only)"},
+        {l:"SYSTEM hive",v:"Boot key for SAM decryption"},{l:"SECURITY hive",v:"LSA secrets, cached creds"},
+        {l:"Event logs (.evtx)",v:"C:\\Windows\\System32\\winevt\\Logs"},{l:"Pagefile / hiberfil",v:"Memory artifacts on disk"},
+        {l:"Shadow Copies",v:"vssadmin list shadows"},
+      ]},
+      { t: "Hash Reference", entries: [
+        {l:"MD5",v:"128-bit / 32 hex chars"},{l:"SHA-1",v:"160-bit / 40 hex chars"},
+        {l:"SHA-256",v:"256-bit / 64 hex chars",cls:"ok"},{l:"SHA-512",v:"512-bit / 128 hex chars"},
+        {l:"ssdeep",v:"Fuzzy hash – similarity %"},{l:"ImpHash",v:"PE import table hash"},
+        {l:"TLSH",v:"Locality-sensitive hash"},{l:"JARM",v:"TLS server fingerprint"},
+        {l:"JA3 / JA3S",v:"TLS client/server fingerprint"},{l:"VT hash search",v:"virustotal.com/search"},
+      ]},
+      { t: "Malware Categories", entries: [
+        {l:"Ransomware",v:"Encrypt files, demand ransom",cls:"danger"},{l:"Trojan",v:"Disguised as legit software"},
+        {l:"RAT",v:"Remote Access Trojan"},{l:"Keylogger",v:"Capture keystrokes"},
+        {l:"Rootkit",v:"Hide malware presence"},{l:"Bootkit",v:"Infects MBR/UEFI"},
+        {l:"Worm",v:"Self-replicating, no user needed"},{l:"Spyware",v:"Covert data collection"},
+        {l:"Adware",v:"Unwanted advertising software"},{l:"Backdoor",v:"Covert persistent access"},
+        {l:"Dropper",v:"Delivers secondary payload"},{l:"Loader",v:"Loads reflectively into memory"},
+        {l:"Fileless",v:"Lives in memory / registry",cls:"warn"},{l:"Cryptominer",v:"Abuses CPU/GPU for crypto"},
+      ]},
+    ]
+  },
+  "Network Defense": {
+    b: "b-cyan", bl: "DEF",
+    cards: [
+      { t: "Firewall Rule Logic", entries: [
+        {l:"Default deny",v:"Block all, allow exceptions",cls:"ok"},{l:"Stateful inspection",v:"Track connection state"},
+        {l:"Inbound vs Outbound",v:"Separate rule sets needed"},{l:"Egress filtering",v:"Block internal → C2 destinations"},
+        {l:"Allow by app",v:"Application-layer firewall (NGFW)"},{l:"GeoIP block",v:"Restrict by country/ASN"},
+        {l:"Rate limiting",v:"Limit conn/sec per source IP"},{l:"Implicit deny",v:"End of ruleset = block all"},
+      ]},
+      { t: "Common Attack Patterns", entries: [
+        {l:"Phishing",v:"Email credential / malware lure",cls:"danger"},{l:"Spearphishing",v:"Targeted phishing with context"},
+        {l:"BEC",v:"Business email compromise"},{l:"Drive-by download",v:"Malicious website exploit"},
+        {l:"Watering hole",v:"Compromise site targets visit"},{l:"Supply chain",v:"Trojanized vendor software"},
+        {l:"Brute force",v:"Password spray / stuffing",cls:"warn"},{l:"Credential stuffing",v:"Leaked creds reuse"},
+        {l:"SQL injection",v:"DB query manipulation"},{l:"XSS",v:"Client-side script injection"},
+        {l:"SSRF",v:"Server-side request forgery"},{l:"Path traversal",v:"../../etc/passwd"},
+        {l:"RCE",v:"Remote code execution",cls:"danger"},{l:"LFI / RFI",v:"Local/Remote file inclusion"},
+        {l:"MITM",v:"Man in the middle – intercept"},{l:"DoS / DDoS",v:"Availability disruption"},
+      ]},
+      { t: "DNS Threat Indicators", entries: [
+        {l:"Long subdomain",v:"DNS tunneling indicator",cls:"warn"},{l:"High entropy name",v:"DGA – domain gen algorithm"},
+        {l:"Newly registered",v:"< 30 days old",cls:"warn"},{l:"MX record abuse",v:"Email hijack / typosquat"},
+        {l:"Fast flux",v:"Rapid IP rotation for C2"},{l:"Double flux",v:"NS + A record rotation"},
+        {l:"NXDOMAIN spike",v:"Malware trying to reach C2"},{l:"Low TTL",v:"< 60s – C2 beacon evasion"},
+        {l:"PTR mismatch",v:"Reverse DNS doesn't match"},{l:"Homograph attack",v:"Unicode lookalike domains"},
+      ]},
+      { t: "Security Frameworks", entries: [
+        {l:"NIST CSF",v:"Identify/Protect/Detect/Respond/Recover"},{l:"ISO 27001",v:"ISMS standard"},
+        {l:"CIS Controls",v:"18 controls for cyber hygiene"},{l:"SOC 2",v:"Trust services criteria (cloud)"},
+        {l:"PCI DSS",v:"Payment card data security"},{l:"HIPAA",v:"Healthcare data protection"},
+        {l:"GDPR",v:"EU personal data regulation"},{l:"Cyber Kill Chain",v:"7 stages: Recon→Weaponize→..."},
+        {l:"Diamond Model",v:"Adversary/Infra/Victim/Capability"},{l:"PICERL",v:"Prep/ID/Contain/Eradicate/Recover/Lessons"},
+      ]},
+      { t: "SSL / TLS Red Flags", entries: [
+        {l:"Self-signed cert",v:"No trusted CA",cls:"warn"},{l:"Expired cert",v:"Past not-after date",cls:"danger"},
+        {l:"Mismatched CN",v:"Cert doesn't match hostname",cls:"danger"},{l:"Weak cipher",v:"RC4, DES, 3DES, NULL"},
+        {l:"SSLv3 / TLS 1.0",v:"Deprecated protocols",cls:"warn"},{l:"Certificate pinning bypass",v:"MITM indicator"},
+        {l:"Short RSA key",v:"< 2048-bit key",cls:"warn"},{l:"Let's Encrypt + new domain",v:"Common phishing pattern"},
+        {l:"Wildcard cert",v:"*.evil.com – broad coverage"},{l:"CT log absent",v:"May indicate private/fake CA"},
+      ]},
+    ]
+  },
+  "Cloud & Identity": {
+    b: "b-pink", bl: "CLOUD",
+    cards: [
+      { t: "AWS CloudTrail Red Flags", entries: [
+        {l:"ConsoleLogin failures",v:"Brute force credential attack"},{l:"AssumeRole cross-account",v:"Lateral movement in AWS"},
+        {l:"CreateUser / AttachPolicy",v:"Privilege escalation"},{l:"GetSecretValue",v:"Secret access attempt"},
+        {l:"DescribeInstances",v:"Cloud recon"},{l:"PutBucketPolicy",v:"S3 permission change"},
+        {l:"DeleteTrail",v:"Covering tracks",cls:"danger"},{l:"StopLogging",v:"Disabling monitoring",cls:"danger"},
+        {l:"CreateAccessKey",v:"New long-term creds created"},{l:"RunInstances",v:"Cryptomining deployment"},
+      ]},
+      { t: "Active Directory Attacks", entries: [
+        {l:"Pass-the-Hash",v:"Reuse NTLM hash without PW"},{l:"Pass-the-Ticket",v:"Reuse Kerberos TGT"},
+        {l:"Kerberoasting",v:"Request SPN tickets offline crack"},{l:"AS-REP Roasting",v:"Pre-auth disabled account crack"},
+        {l:"Golden Ticket",v:"Forged TGT with krbtgt hash",cls:"danger"},{l:"Silver Ticket",v:"Forged service ticket"},
+        {l:"DCSync",v:"Mimic DC to pull hashes",cls:"danger"},{l:"DCShadow",v:"Rogue DC to push changes"},
+        {l:"BloodHound",v:"AD attack path mapping"},{l:"Mimikatz",v:"Credential dumping tool"},
+        {l:"LDAP recon",v:"ldapsearch / BloodHound queries"},{l:"Unconstrained delegation",v:"TGT forwarding abuse"},
+      ]},
+      { t: "Identity & Access Indicators", entries: [
+        {l:"Impossible travel",v:"Login from 2 countries ∆t < 1h",cls:"danger"},{l:"Off-hours login",v:"3 AM access outside normal hours"},
+        {l:"New device/browser",v:"Unfamiliar user-agent/fingerprint"},{l:"MFA disabled",v:"Account MFA removed",cls:"warn"},
+        {l:"Password never expires",v:"Stale service account risk"},{l:"Inactive account active",v:"Dormant account suddenly used"},
+        {l:"Admin account direct use",v:"Bypass PAM / jump host"},{l:"Shared account",v:"No individual accountability"},
+        {l:"Token theft",v:"Cookie/JWT replay attack"},{l:"OAuth abuse",v:"Malicious app consent phishing"},
+      ]},
+      { t: "Zero Trust Principles", entries: [
+        {l:"Never trust, always verify",v:"No implicit trust by location"},{l:"Least privilege",v:"Minimum access needed"},
+        {l:"Microsegmentation",v:"Limit lateral movement blast"},{l:"Continuous verification",v:"Re-authenticate dynamically"},
+        {l:"Device health check",v:"Posture before granting access"},{l:"MFA everywhere",v:"Strong auth on all access"},
+        {l:"Encrypted in transit",v:"TLS 1.2+ between all systems"},{l:"Audit everything",v:"Full logging and alerting"},
+      ]},
+    ]
+  }
+};
+
+const CATS = Object.keys(D);
+let activeTab = "all";
+
+function render() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const content = document.getElementById("content");
+  let html = ""; let totalCards = 0; let totalEntries = 0;
+
+  CATS.forEach(cat => {
+    if (activeTab !== "all" && activeTab !== cat) return;
+    const { b, bl, cards } = D[cat];
+    let filtered = cards.map(card => {
+      if (!q) return card;
+      const tm = card.t.toLowerCase().includes(q);
+      const fe = (card.entries||[]).filter(e => e.l.toLowerCase().includes(q) || e.v.toLowerCase().includes(q));
+      const fc = (card.cmds||[]).filter(c => c.toLowerCase().includes(q));
+      if (tm || fe.length || fc.length) return {...card, entries: tm?(card.entries):fe.length?fe:undefined, cmds: tm?(card.cmds):fc.length?fc:undefined};
+      return null;
+    }).filter(Boolean);
+    if (!filtered.length) return;
+    totalCards += filtered.length;
+    filtered.forEach(card => totalEntries += (card.entries||[]).length + (card.cmds||[]).length);
+    html += `<div class="section"><div class="section-header"><span class="section-title">${cat}</span><div class="section-line"></div><span class="section-count">${filtered.length} cards</span></div><div class="grid">`;
+    filtered.forEach(card => {
+      html += `<div class="card"><div class="card-header"><span class="card-title">${card.t}</span><span class="badge ${b}">${bl}</span></div>`;
+      if (card.entries) card.entries.forEach(e => {
+        const cls = e.cls ? ` ${e.cls}` : "";
+        html += `<div class="entry"><span class="el">${e.l}</span><span class="ev${cls}">${e.v}</span></div>`;
+      });
+      if (card.cmds) { html += `<div class="cmd-block">`; card.cmds.forEach(c => { html += `<span class="${c.startsWith('#')?'cmt':'cmd'}">${c}</span>`; }); html += `</div>`; }
+      html += `</div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  if (!html) html = `<div class="no-results">No results matching "${q}"</div>`;
+  content.innerHTML = html;
+  document.getElementById("card-count").textContent = totalCards + " cards";
+  document.getElementById("entry-count").textContent = totalEntries + " entries";
+}
+
+function buildTabs() {
+  const t = document.getElementById("tabs");
+  ["all", ...CATS].forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "tab" + (cat === activeTab ? " active" : "");
+    btn.textContent = cat === "all" ? "All Categories" : cat;
+    btn.onclick = () => {
+      activeTab = cat;
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    };
+    t.appendChild(btn);
+  });
+}
+
+buildTabs();
+render();
+</script>
+</body>
+</html>
